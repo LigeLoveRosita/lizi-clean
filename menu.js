@@ -17,7 +17,9 @@ window.__ModuleLoader__.load({
       })
     }
 
+    let workspace
     function apply(ctx) {
+      workspace = ctx.uiWorkspace
       ctx.slots.inject(slot, function* () {
         yield ctx.slots.register({name: slot, id: 'lizi-clean-delete', order: 500}, DeleteSessionItem)
       })
@@ -79,7 +81,10 @@ window.__ModuleLoader__.load({
             'X-Lizi-Token':token,'X-Session-Id':id
           }})
           if (response.status === 200 && !response.redirected && (await response.text()) === '') {
-            location.reload()
+            dialog.close()
+            if (workspace.mainReference?.sessionId === id) workspace.clearMain()
+            workspace.sessions.handleSessionRemoved(id)
+            Promise.resolve(workspace.sessions.refresh()).catch(error => console.warn('lizi-clean',error))
             return
           }
           detail.textContent = response.status === 409 ? await response.text() : '删除失败，请重启 DSH 后再试。'
@@ -131,6 +136,6 @@ window.__ModuleLoader__.load({
       signal.addEventListener("abort", dismiss)
     }
 
-    return {inject: ['slots'], apply}
+    return {inject: ['slots','uiWorkspace'], apply}
   }
 })

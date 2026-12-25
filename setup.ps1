@@ -111,6 +111,10 @@ try {
         throw
     }
     Remove-SetupFiles $previous
+    if (!$Remove -and !$restart -and !$env:DSH_HOME) {
+        $exe = Join-Path $env:LOCALAPPDATA 'Programs\DSH Desktop\DSH Desktop.exe'
+        $restart = Test-Path -LiteralPath $exe -PathType Leaf
+    }
     if ($Remove) { Write-Host '卸载完成。' } else { Write-Host '安装完成。' }
 } finally {
     try {

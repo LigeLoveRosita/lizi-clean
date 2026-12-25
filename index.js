@@ -6,11 +6,38 @@ import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 
 export const name = 'lizi-clean'
-export const inject = ['webServer','connection','sessionPersistence','sessions','workspaceRegistry']
+export const inject = ['webServer','connection','sessionPersistence','sessions','workspaceRegistry','agentLoop']
 const validId = /^session-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
 const pending = new Set()
 
-async function removeSession(ctx, id) {
+// The controller keeps the agent but discards the per-session disposer.
+// Retain it only for the lifetime of the corresponding published session.
+function trackSessions(loop, handles) {
+  const restore = []
+  for (const key of ['createAgent','resume']) {
+    const original = loop[key]
+    if (typeof original !== 'function') continue
+    const descriptor = Object.getOwnPropertyDescriptor(loop,key)
+    const wrapped = async function(owner, options, ...rest) {
+      const id = options?.resumeSessionId ?? options?.sessionId
+      if (pending.has(id)) throw new Error('会话正在删除')
+      const result = await original.call(this,owner,options,...rest)
+      if (result?.agent && typeof result.dispose === 'function') {
+        handles.set(result.agent.id,result.dispose)
+      }
+      return result
+    }
+    loop[key] = wrapped
+    restore.push(() => {
+      if (loop[key] !== wrapped) return
+      if (descriptor) Object.defineProperty(loop,key,descriptor)
+      else delete loop[key]
+    })
+  }
+  return () => { restore.forEach(fn => fn()); handles.clear() }
+}
+
+async function removeSession(ctx, id, handles) {
   const records = await ctx.sessionPersistence.list()
   if (!records.some(record => record.header.id === id)) return '会话不存在，请刷新列表。'
   const registry = ctx.workspaceRegistry
@@ -31,9 +58,17 @@ async function removeSession(ctx, id) {
   const log = join(folder,files[0])
   if (!(await lstat(log)).isFile()) return '会话文件类型异常。'
   const activity = await ctx.waterfall('workspace/session-activity', {sessionId:id}, () => Promise.resolve([]))
-  if (activity.length || ctx.sessions.get(id)) return '会话仍在使用。请重启 DSH 后直接右键删除，先别打开它。'
+  if (activity.length) return '请先停止该会话中正在运行的任务。'
+  if (ctx.sessions.get(id)) {
+    const dispose = handles.get(id)
+    if (!dispose) return '未取得该会话的关闭权限，已保留记录。'
+    await dispose()
+    handles.delete(id)
+  }
+  if (!(await lstat(log)).isFile() || ctx.sessions.get(id)) return '会话状态已变化，请重试。'
   await unlink(log)
   await rmdir(folder).catch(() => {})
+  ctx.emit?.('api-session/removed',id)
   return ''
 }
 
@@ -80,6 +115,11 @@ export async function apply(ctx) {
     const profile = fileURLToPath(new URL('../../', import.meta.url))
     ctx.effect(() => () => restartAfterRemoval(runtime, profile))
   }
+  const handles = new Map()
+  if (ctx.agentLoop) {
+    ctx.effect(() => trackSessions(ctx.agentLoop, handles))
+    ctx.on('session/disposed', session => { handles.delete(session.id) })
+  }
   const token = randomUUID()
   ctx.effect(() => ctx.webServer.tapIndex(html => html.replace(/<head[^>]*>/i,
     opening => opening + '<meta name="lizi-clean-token" content="' + token + '">')))
@@ -99,7 +139,7 @@ export async function apply(ctx) {
       }
       pending.add(id)
       try {
-        const message = await removeSession(ctx,id)
+        const message = await removeSession(ctx,id,handles)
         res.writeHead(message ? 409 : 200, {'Content-Type':'text/plain; charset=utf-8'}).end(message)
       } catch {
         res.writeHead(500).end('无法删除，请检查文件是否被占用。')

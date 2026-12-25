@@ -10,15 +10,15 @@
 
 ## Windows 图形启动器
 
-[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.0/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.0，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
+[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.1/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.1，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
 
 「换壁纸」可选本地图片或已安装的 Wallpaper Engine 项目。支持的视频会静音循环，场景和网页使用预览图。默认背景为「鲸鲸鱼-Deespeek」的静音视频。MIT 许可证适用于插件代码，第三方壁纸和图像的权利归原作者。
 
 ## Windows 手动安装
 
-1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.0/lizi-clean-windows.zip)，解压到本地。
+1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.1/lizi-clean-windows.zip)，解压到本地。
 2. 双击 Install.cmd。可以保持 DSH Desktop 打开，重启会中断正在运行的任务。
-3. 安装器自动识别当前程序路径和配置目录，正常退出 DSH 后安装并重新打开。原先关闭的客户端会保持关闭。
+3. 安装器自动识别当前程序路径和配置目录，正常退出 DSH 后安装并重新打开。安装成功后会尝试启动默认路径下的客户端。
 
 旧版安装后若市场里看不到插件，重新运行新版 Install.cmd 即可修复。安装器同时更新 dependencies 和 dsh.profile.bundles，卸载时同步移除。手动安装脚本使用 DSH_HOME 指定的目录，默认使用用户目录下的 .dsh。它会备份 profiles/desktop/package.json，复制插件并将 lizi-clean 加入桌面配置。手动安装和插件市场安装任选一种。
 
@@ -26,8 +26,8 @@
 
 - 支持本机 DSH Desktop 0.2.0-rc.2 使用的 session.v4.jsonl.zstd 单日志目录。
 - 已置顶或归档的会话，请先取消置顶或取消归档。
-- 会话正在运行或仍被客户端占用时，请先结束任务，重启 DSH 后直接右键该条目。打开会话可能会再次占用日志。
-- 如果目录中有其他文件，插件会停止删除。删除成功后页面会刷新。
+- 已打开和未打开的空闲会话都能删除。正在执行任务时请先停止任务。
+- 如果目录中有其他文件，插件会停止删除。删除后自动刷新列表。删除当前会话会清空对话区，用户可自行新建会话。
 
 ## 卸载
 
