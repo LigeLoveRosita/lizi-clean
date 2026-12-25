@@ -22,7 +22,7 @@
 
 ## Windows 手动安装
 
-1. [下载 Windows 自动重启安装包](https://gitee.com/LigeLoveRosita/dsh-plugin-updates/raw/main/plugins/lizi-clean-1.2.4.zip)，解压到本地。
+1. [下载 Windows 自动重启安装包](https://gitee.com/LigeLoveRosita/dsh-plugin-updates/raw/main/plugins/lizi-clean-1.2.5.zip)，解压到本地。
 2. 双击 Install.cmd。可以保持 DSH Desktop 打开，重启会中断正在运行的任务。
 3. 安装器自动识别当前程序路径和配置目录，正常退出 DSH 后安装并重新打开。安装成功后会尝试启动默认路径下的客户端。
 
@@ -30,10 +30,10 @@
 
 ## 哪些会话可以删除
 
-- 支持本机 DSH Desktop 0.2.0-rc.2 使用的 session.v4.jsonl.zstd 单日志目录。
+- 1.2.5 兼容 DSH 0.2.0-rc.2 和 0.3.0 RC 的授权及菜单接口。核对了 RC.1 和 RC.5 的客户端代码，删除使用隔离测试，尚未逐版实机验证。
 - 已置顶或归档的会话，请先取消置顶或取消归档。
 - 已打开和未打开的空闲会话都能删除。正在执行任务时请先停止任务。
-- 仅删除已核实的单个会话日志，保留其他文件。存在多个历史日志时停止操作。删除后自动刷新列表。删除当前会话会清空对话区，用户可自行新建会话。
+- 确认后会删除该会话全部历史 JSONL 日志（含 zstd 压缩版本），保留附件。删除后自动刷新列表。删除当前会话会清空对话区，用户可自行新建会话。
 
 ## 卸载
 

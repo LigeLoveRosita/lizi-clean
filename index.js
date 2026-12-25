@@ -42,7 +42,7 @@ async function removeSession(ctx, id, handles) {
   if (!records.some(record => record.header.id === id)) return '会话不存在，请刷新列表。'
   const registry = ctx.workspaceRegistry
   if (registry.archivedSessionIds.includes(id)) return '请先取消归档。'
-  if (registry.pinnedSessionIds.includes(id)) return '请先取消置顶。'
+  if (registry.pinnedSessionIds?.includes(id)) return '请先取消置顶。'
   const configured = ctx.sessionPersistence.root
   const root = typeof configured==='string' && configured ? resolve(configured) :
     resolve(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
@@ -57,13 +57,17 @@ async function removeSession(ctx, id, handles) {
   const folder = matches[0]
   const files = await readdir(folder)
   const logs = files.filter(file=>/^session(?:\.v[1-9]\d*)?\.jsonl(?:\.zstd)?$/.test(file))
-  if (logs.length!==1) return '会话有多个历史日志或日志缺失，已保留所有文件。'
-  const log = join(folder,logs[0])
-  const original=await lstat(log,{bigint:true})
-  if (!original.isFile()) return '会话文件类型异常。'
-  async function sameFile(){
-    const current=await lstat(log,{bigint:true})
-    return current.isFile() && current.ino===original.ino && current.dev===original.dev
+  if (!logs.length) return '未找到会话日志，请检查 DSH 存储格式。'
+  const dir=await lstat(folder,{bigint:true})
+  if(!dir.isDirectory())return '会话目录已发生变化。'
+  const targets=[]
+  // Remove older generations first so a failed operation cannot resurrect an older conversation.
+  const generation=name=>Number(name.match(/\.v(\d+)/)?.[1]||0)
+  for(const name of logs.sort((a,b)=>generation(a)-generation(b))){
+    const path=join(folder,name)
+    const stat=await lstat(path,{bigint:true})
+    if(!stat.isFile())return '会话日志不是普通文件。'
+    targets.push({path,stat})
   }
   const activity = await ctx.waterfall('workspace/session-activity', {sessionId:id}, () => Promise.resolve([]))
   if (activity.length) return '请先停止该会话中正在运行的任务。'
@@ -73,17 +77,21 @@ async function removeSession(ctx, id, handles) {
     await dispose()
     handles.delete(id)
   }
-  if (!(await sameFile()) || ctx.sessions.get(id)) return '会话状态已变化，请重试。'
-  for (let attempt=0; ; attempt++) {
-    if (ctx.sessions.get(id)) return '会话已重新打开，请重试。'
-    try { await unlink(log); break }
-    catch (error) {
-      if (!['EBUSY','EPERM'].includes(error.code) || attempt>=4) throw error
-      await new Promise(resolve=>setTimeout(resolve,150*(attempt+1)))
-      if (!(await sameFile())) return '文件状态已变化，请重试。'
+  for(const {path,stat} of targets){
+    for(let attempt=0; ; attempt++){
+      const parent=await lstat(folder,{bigint:true})
+      const current=await lstat(path,{bigint:true})
+      if(!parent.isDirectory()||parent.dev!==dir.dev||parent.ino!==dir.ino||
+        !current.isFile()||current.dev!==stat.dev||current.ino!==stat.ino||ctx.sessions.get(id))
+        return '会话状态已变化，请重试。'
+      try{await unlink(path);break}
+      catch(error){
+        if(!['EBUSY','EPERM'].includes(error.code)||attempt>=4)throw error
+        await new Promise(resolve=>setTimeout(resolve,150*(attempt+1)))
+      }
     }
   }
-  if (files.length===1) await rmdir(folder).catch(() => {})
+  if (files.length===logs.length) await rmdir(folder).catch(() => {})
   try { ctx.emit?.('api-session/removed',id) } catch { /* Client also refreshes. */ }
   return ''
 }
@@ -141,13 +149,20 @@ export async function apply(ctx) {
     opening => opening + '<meta name="lizi-clean-token" content="' + token + '">')))
   ctx.effect(() => ctx.webServer.register({
     kind:'exact', path:'/lizi-clean/delete',
-    async handler(req,res) {
+    auth:'required',
+    async handler(req,res,peer) {
       if (req.method !== 'POST' || req.headers['x-lizi-token'] !== token ||
           !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
         res.writeHead(403).end()
         return
       }
-      if (!ctx.connection.authorizeIndex(req,res)) return
+      // Older hosts authorize here. RC hosts authenticate before invoking the route.
+      if (typeof ctx.connection.authorizeIndex === 'function') {
+        if (!ctx.connection.authorizeIndex(req,res)) return
+      } else if (!peer || peer.signal?.aborted) {
+        res.writeHead(403).end()
+        return
+      }
       const id = req.headers['x-session-id']
       if (typeof id !== 'string' || !validId.test(id) || pending.has(id)) {
         res.writeHead(400).end()

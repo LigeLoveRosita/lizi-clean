@@ -2,11 +2,16 @@ window.__ModuleLoader__.load({
   id: 'lizi-clean',
   factory(require) {
     const {jsx} = require('react/jsx-runtime')
-    const {MenuItemButton, IconTrashOutlineRegular} = require('@deepseek-ai/dsh-client-ui-primitives')
+    let ui
+    try { ui = require('@deepseek-ai/dsh-client-ui-primitives/client') } catch {}
+    if (!ui?.MenuItemButton) ui = require('@deepseek-ai/dsh-client-ui-primitives')
+    const {MenuItemButton, IconTrashOutlineRegular} = ui
+    let fromContextMenu = false
     const slot = 'sidebar.workspaces.session.menu.item'
 
     function DeleteSessionItem({sessionId, displayTitle, useMenuOpenState}) {
-      const [, setMenuOpen] = useMenuOpenState()
+      const [, setMenuOpen] = useMenuOpenState?.() ?? [true, () => {}]
+      if (fromContextMenu) return null
       return jsx(MenuItemButton, {
         icon: jsx(IconTrashOutlineRegular, {size: 14}),
         children: '删除',
@@ -20,8 +25,15 @@ window.__ModuleLoader__.load({
     let workspace
     function apply(ctx) {
       workspace = ctx.uiWorkspace
+      // RC shares a slot between the row context menu and the explicit menu button.
+      if (typeof document !== 'undefined' && document.addEventListener && ctx.effect) ctx.effect(() => {
+        const observe = event => { fromContextMenu = event.button === 2 || event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10') }
+        const types = ['pointerdown', 'keydown']
+        for (const type of types) document.addEventListener(type, observe, true)
+        return () => types.forEach(type => document.removeEventListener(type, observe, true))
+      })
       ctx.slots.inject(slot, function* () {
-        yield ctx.slots.register({name: slot, id: 'lizi-clean-delete', order: 500}, DeleteSessionItem)
+        yield ctx.slots.register({name: slot, id: 'lizi-clean-delete', key: 'lizi-clean-delete', order: 500}, DeleteSessionItem)
       })
     }
 
