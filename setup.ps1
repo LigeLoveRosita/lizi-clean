@@ -83,7 +83,17 @@ try {
     $config = Read-DesktopProfile
     Assert-ManualPackage
     $bundles = @($config.dsh.profile.bundles | Where-Object { $_ -ne 'lizi-clean' })
-    if (!$Remove) { $bundles += 'lizi-clean' }
+    if ($null -eq $config.dependencies) {
+        $config | Add-Member -NotePropertyName dependencies -NotePropertyValue ([pscustomobject]@{})
+    }
+    if ($Remove) {
+        $config.dependencies.PSObject.Properties.Remove('lizi-clean')
+    } else {
+        $package = Get-Content -LiteralPath (Join-Path $stage 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($package.name -ne 'lizi-clean' -or !$package.version) { throw '插件包信息无效。' }
+        $config.dependencies | Add-Member -NotePropertyName 'lizi-clean' -NotePropertyValue $package.version -Force
+        $bundles += 'lizi-clean'
+    }
     $config.dsh.profile.bundles = $bundles
     [IO.File]::WriteAllText($temp, ($config | ConvertTo-Json -Depth 80), [Text.UTF8Encoding]::new($false))
     if (Get-RunningDesktop) { throw 'DSH 在安装期间重新启动，请重试。' }

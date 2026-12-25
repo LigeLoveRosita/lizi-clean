@@ -10,11 +10,11 @@
 
 ## Windows 手动安装
 
-1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.1.1/lizi-clean-windows.zip)，解压到本地。
+1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.1.2/lizi-clean-windows.zip)，解压到本地。
 2. 双击 Install.cmd。可以保持 DSH Desktop 打开，重启会中断正在运行的任务。
 3. 安装器自动识别当前程序路径和配置目录，正常退出 DSH 后安装并重新打开。原先关闭的客户端会保持关闭。
 
-手动安装脚本使用 DSH_HOME 指定的目录，默认使用用户目录下的 .dsh。它会备份 profiles/desktop/package.json，复制插件并将 lizi-clean 加入桌面配置。手动安装和插件市场安装任选一种。
+旧版安装后若市场里看不到插件，重新运行新版 Install.cmd 即可修复。安装器同时更新 dependencies 和 dsh.profile.bundles，卸载时同步移除。手动安装脚本使用 DSH_HOME 指定的目录，默认使用用户目录下的 .dsh。它会备份 profiles/desktop/package.json，复制插件并将 lizi-clean 加入桌面配置。手动安装和插件市场安装任选一种。
 
 ## 哪些会话可以删除
 
@@ -29,7 +29,7 @@
 
 ## 验证范围
 
-已用临时会话和模拟桌面配置检查取消、确认、占用保护、安装与卸载。真实客户端的右键菜单和列表刷新仍待实机验证。三点菜单通过 DSH 的 sidebar.workspaces.session.menu.item 插槽注册。右键入口依赖侧栏的 data-row-key 标识，客户端升级可能影响兼容性。
+已用临时会话和模拟桌面配置检查取消、确认、占用保护、安装与卸载。已在 Windows DSH Desktop 2.0.17 和 dsh-market 1.88.11 上验证自动重启、已安装卡片、三点菜单、右键入口和取消操作。永久删除仅用临时日志测试。三点菜单通过 DSH 的 sidebar.workspaces.session.menu.item 插槽注册。右键入口依赖侧栏的 data-row-key 标识，客户端升级可能影响兼容性。
 
 ## 许可证
 
