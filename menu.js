@@ -72,9 +72,20 @@ window.__ModuleLoader__.load({
         confirm.textContent = '删除中…'
         dialog.oncancel = e => e.preventDefault()
         try {
-          const response = await fetch('/lizi-clean/delete',{method:'POST',headers:{
-            'X-Lizi-Token':token,'X-Session-Id':id
+          const send = key => fetch('/lizi-clean/delete',{method:'POST',mode:'same-origin',credentials:'same-origin',headers:{
+            'X-Lizi-Token':key,'X-Session-Id':id
           }})
+          let response = token ? await send(token) : null
+          if (!response || response.status===403) {
+            const page=await fetch('/',{cache:'no-store',mode:'same-origin',credentials:'same-origin'})
+            const updated=page.ok && new DOMParser().parseFromString(await page.text(),'text/html').querySelector('meta[name="lizi-clean-token"]')?.content
+            if (updated && updated!==token) {
+              const meta=document.querySelector('meta[name="lizi-clean-token"]')
+              if(meta)meta.content=updated
+              response=await send(updated)
+            }
+            if (!response) response={status:403}
+          }
           if (response.status === 200 && !response.redirected && (await response.text()) === '') {
             dialog.close()
             if (workspace.mainReference?.sessionId === id) workspace.clearMain()
@@ -82,7 +93,8 @@ window.__ModuleLoader__.load({
             Promise.resolve(workspace.sessions.refresh()).catch(error => console.warn('lizi-clean',error))
             return
           }
-          detail.textContent = response.status === 409 ? await response.text() : '删除失败，请重启 DSH 后再试。'
+          const errors={400:'会话编号不受支持，或删除已在进行中。',401:'DSH 登录已过期，请重新登录。',403:'页面授权已过期，请刷新 DSH 页面。',404:'未找到删除服务，请检查插件是否启用。',500:'删除服务异常，请检查 DSH 日志。'}
+          detail.textContent = response.status === 409 ? await response.text() : errors[response.status]||('删除请求未完成，状态码 '+response.status)
         } catch {
           detail.textContent = '连接中断，请刷新查看会话状态。'
         }

@@ -43,7 +43,9 @@ async function removeSession(ctx, id, handles) {
   const registry = ctx.workspaceRegistry
   if (registry.archivedSessionIds.includes(id)) return '请先取消归档。'
   if (registry.pinnedSessionIds.includes(id)) return '请先取消置顶。'
-  const root = resolve(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
+  const configured = ctx.sessionPersistence.root
+  const root = typeof configured==='string' && configured ? resolve(configured) :
+    resolve(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
   const matches = []
   for (const group of await readdir(root, {withFileTypes:true})) {
     if (!group.isDirectory()) continue
@@ -54,9 +56,15 @@ async function removeSession(ctx, id, handles) {
   if (matches.length !== 1) return '无法唯一确定会话目录。'
   const folder = matches[0]
   const files = await readdir(folder)
-  if (files.length !== 1 || files[0] !== 'session.v4.jsonl.zstd') return '会话包含其他文件或正在使用，请完全退出并重新打开 DSH 后再试。'
-  const log = join(folder,files[0])
-  if (!(await lstat(log)).isFile()) return '会话文件类型异常。'
+  const logs = files.filter(file=>/^session(?:\.v[1-9]\d*)?\.jsonl(?:\.zstd)?$/.test(file))
+  if (logs.length!==1) return '会话有多个历史日志或日志缺失，已保留所有文件。'
+  const log = join(folder,logs[0])
+  const original=await lstat(log,{bigint:true})
+  if (!original.isFile()) return '会话文件类型异常。'
+  async function sameFile(){
+    const current=await lstat(log,{bigint:true})
+    return current.isFile() && current.ino===original.ino && current.dev===original.dev
+  }
   const activity = await ctx.waterfall('workspace/session-activity', {sessionId:id}, () => Promise.resolve([]))
   if (activity.length) return '请先停止该会话中正在运行的任务。'
   if (ctx.sessions.get(id)) {
@@ -65,10 +73,18 @@ async function removeSession(ctx, id, handles) {
     await dispose()
     handles.delete(id)
   }
-  if (!(await lstat(log)).isFile() || ctx.sessions.get(id)) return '会话状态已变化，请重试。'
-  await unlink(log)
-  await rmdir(folder).catch(() => {})
-  ctx.emit?.('api-session/removed',id)
+  if (!(await sameFile()) || ctx.sessions.get(id)) return '会话状态已变化，请重试。'
+  for (let attempt=0; ; attempt++) {
+    if (ctx.sessions.get(id)) return '会话已重新打开，请重试。'
+    try { await unlink(log); break }
+    catch (error) {
+      if (!['EBUSY','EPERM'].includes(error.code) || attempt>=4) throw error
+      await new Promise(resolve=>setTimeout(resolve,150*(attempt+1)))
+      if (!(await sameFile())) return '文件状态已变化，请重试。'
+    }
+  }
+  if (files.length===1) await rmdir(folder).catch(() => {})
+  try { ctx.emit?.('api-session/removed',id) } catch { /* Client also refreshes. */ }
   return ''
 }
 
@@ -141,8 +157,10 @@ export async function apply(ctx) {
       try {
         const message = await removeSession(ctx,id,handles)
         res.writeHead(message ? 409 : 200, {'Content-Type':'text/plain; charset=utf-8'}).end(message)
-      } catch {
-        res.writeHead(500).end('无法删除，请检查文件是否被占用。')
+      } catch (error) {
+        const messages={EPERM:'文件受保护或被占用，请检查写入权限。',EBUSY:'会话文件仍被占用，请结束任务后重试。',EACCES:'没有删除会话文件的权限。',ENOENT:'会话文件不存在，请刷新列表。'}
+        console.warn('lizi-clean',error.code||error.name)
+        res.writeHead(409,{'Content-Type':'text/plain; charset=utf-8'}).end(messages[error.code]||'无法释放会话或读取记录，请检查 DSH 日志。')
       } finally {
         pending.delete(id)
       }
