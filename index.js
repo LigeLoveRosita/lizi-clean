@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { readdir, lstat, unlink, rmdir, readFile } from 'node:fs/promises'
+import { readdir, lstat, unlink, rmdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 
@@ -37,9 +37,8 @@ async function removeSession(ctx, id) {
 
 export async function apply(ctx) {
   const token = randomUUID()
-  const script = await readFile(new URL('./menu.js',import.meta.url),'utf8')
-  ctx.effect(() => ctx.webServer.tapIndex(html => html.replace('</body>', () =>
-    '<script>(()=>{const token="' + token + '";' + script + '\n})()</script></body>')))
+  ctx.effect(() => ctx.webServer.tapIndex(html => html.replace(/<head[^>]*>/i,
+    opening => opening + '<meta name="lizi-clean-token" content="' + token + '">')))
   ctx.effect(() => ctx.webServer.register({
     kind:'exact', path:'/lizi-clean/delete',
     async handler(req,res) {

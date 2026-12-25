@@ -1,12 +1,12 @@
 # lizi-clean · DSH 会话删除
 
-在 DeepSeek Harness Desktop 左侧工作区里，右键一条旧会话，选择 **删除**。弹窗会显示会话名称并询问「是否删除该会话？」。点 **取消** 或按 Esc 可退出。
+在 DeepSeek Harness Desktop 左侧工作区里，点击会话旁的 **…**，在「归档」下方选择 **删除**。也可以右键一条旧会话，选择 **删除**。弹窗会显示会话名称并询问「是否删除该会话？」。点 **取消** 或按 Esc 可退出。
 
 **确认后将永久删除这条会话的本地日志，无法从归档或回收站恢复。** 插件一次只处理一条会话，工作区里的项目文件和独立附件会保留。
 
 ## Windows 安装
 
-1. [下载 v1.0.0 源码包](https://github.com/LigeLoveRosita/lizi-clean/archive/refs/tags/v1.0.0.zip)，解压到本地。
+1. [下载 v1.1.0 源码包](https://github.com/LigeLoveRosita/lizi-clean/archive/refs/tags/v1.1.0.zip)，解压到本地。
 2. 完全退出 DSH Desktop，包括托盘里的进程。
 3. 双击解压目录里的 Install.cmd。出现 Done 后重新启动 DSH Desktop。
 
@@ -25,4 +25,4 @@
 
 ## 验证范围
 
-已用临时会话和模拟桌面配置检查取消、确认、占用保护、安装与卸载。真实客户端的右键菜单和列表刷新仍待实机验证。插件依赖侧栏的 data-row-key 标识，客户端升级可能影响兼容性。
+已用临时会话和模拟桌面配置检查取消、确认、占用保护、安装与卸载。真实客户端的右键菜单和列表刷新仍待实机验证。三点菜单通过 DSH 的 sidebar.workspaces.session.menu.item 插槽注册。右键入口依赖侧栏的 data-row-key 标识，客户端升级可能影响兼容性。
