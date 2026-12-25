@@ -147,6 +147,18 @@ export async function apply(ctx) {
   const token = randomUUID()
   ctx.effect(() => ctx.webServer.tapIndex(html => html.replace(/<head[^>]*>/i,
     opening => opening + '<meta name="lizi-clean-token" content="' + token + '">')))
+  const modern = typeof ctx.connection.authorizeIndex !== 'function'
+  const loopback = req => ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+  if (modern) ctx.effect(() => ctx.webServer.register({
+    kind:'exact', path:'/lizi-clean/token', auth:'required',
+    handler(req,res,peer) {
+      if (req.method !== 'GET' || !loopback(req) || !peer || peer.signal?.aborted) {
+        res.writeHead(403).end()
+        return
+      }
+      res.writeHead(200, {'Cache-Control':'no-store','Content-Type':'text/plain; charset=utf-8'}).end(token)
+    }
+  }))
   ctx.effect(() => ctx.webServer.register({
     kind:'exact', path:'/lizi-clean/delete',
     auth:'required',

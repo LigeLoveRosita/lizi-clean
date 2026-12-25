@@ -89,8 +89,14 @@ window.__ModuleLoader__.load({
           }})
           let response = token ? await send(token) : null
           if (!response || response.status===403) {
-            const page=await fetch('/',{cache:'no-store',mode:'same-origin',credentials:'same-origin'})
-            const updated=page.ok && new DOMParser().parseFromString(await page.text(),'text/html').querySelector('meta[name="lizi-clean-token"]')?.content
+            const options={cache:'no-store',mode:'same-origin',credentials:'same-origin'}
+            const grant=await fetch('/lizi-clean/token',options)
+            let updated=grant.ok && !grant.redirected && /^text\/plain\b/i.test(grant.headers?.get('content-type') ?? '') ? await grant.text() : null
+            if (!updated && (grant.status===404 || grant.status===200)) {
+              const page=await fetch('/',options)
+              updated=page.ok && new DOMParser().parseFromString(await page.text(),'text/html').querySelector('meta[name="lizi-clean-token"]')?.content
+            }
+            if (!response && [401,403,503].includes(grant.status)) response=grant
             if (updated && updated!==token) {
               const meta=document.querySelector('meta[name="lizi-clean-token"]')
               if(meta)meta.content=updated
@@ -105,7 +111,7 @@ window.__ModuleLoader__.load({
             Promise.resolve(workspace.sessions.refresh()).catch(error => console.warn('lizi-clean',error))
             return
           }
-          const errors={400:'会话编号不受支持，或删除已在进行中。',401:'DSH 登录已过期，请重新登录。',403:'页面授权已过期，请刷新 DSH 页面。',404:'未找到删除服务，请检查插件是否启用。',500:'删除服务异常，请检查 DSH 日志。'}
+          const errors={400:'会话编号不受支持，或删除已在进行中。',401:'DSH 登录已过期，请重新登录。',403:'DSH 拒绝了删除请求，请确认插件已更新。',404:'未找到删除服务，请检查插件是否启用。',500:'删除服务异常，请检查 DSH 日志。'}
           detail.textContent = response.status === 409 ? await response.text() : errors[response.status]||('删除请求未完成，状态码 '+response.status)
         } catch {
           detail.textContent = '连接中断，请刷新查看会话状态。'
