@@ -8,9 +8,11 @@
 
 在「来源 → 添加标准来源」填入 https://dsh.lizi.click/catalog-source.json ，切换至「LigeLoveRosita 的插件」，搜索 lizi-clean 并安装或更新。
 
-## Windows 图形启动器 1.3.0
+## Windows 图形启动器 1.4.0
 
-[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/lizi-clean/releases/download/launcher-v1.3.0/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.1，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
+[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/dsh-plugin-updates/releases/latest/download/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.1，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
+
+[查看插件动态](https://dsh.lizi.click/updates) · 点击启动器右上角可直接更新单个插件或全部更新。
 
 启动时和每 10 分钟检查 dsh.lizi.click 及 npm 维护者 lige90098 的公开 DSH 插件。新插件需由用户勾选后安装。npm 搜索收录可能有延迟。
 
