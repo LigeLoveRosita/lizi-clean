@@ -10,7 +10,7 @@
 
 ## Windows 手动安装
 
-1. [下载 v1.1.0 源码包](https://github.com/LigeLoveRosita/lizi-clean/archive/refs/tags/v1.1.0.zip)，解压到本地。
+1. [下载 v1.1.1 源码包](https://github.com/LigeLoveRosita/lizi-clean/archive/refs/tags/v1.1.1.zip)，解压到本地。
 2. 完全退出 DSH Desktop，包括托盘里的进程。
 3. 双击解压目录里的 Install.cmd。出现 Done 后重新启动 DSH Desktop。
 
@@ -30,3 +30,7 @@
 ## 验证范围
 
 已用临时会话和模拟桌面配置检查取消、确认、占用保护、安装与卸载。真实客户端的右键菜单和列表刷新仍待实机验证。三点菜单通过 DSH 的 sidebar.workspaces.session.menu.item 插槽注册。右键入口依赖侧栏的 data-row-key 标识，客户端升级可能影响兼容性。
+
+## 许可证
+
+[MIT](LICENSE)
