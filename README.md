@@ -4,7 +4,11 @@
 
 **确认后将永久删除这条会话的本地日志，无法从归档或回收站恢复。** 插件一次只处理一条会话，工作区里的项目文件和独立附件会保留。
 
-## Windows 安装
+## DSH 插件市场安装
+
+在「来源 → 添加标准来源」填入 https://dsh.lizi.click/catalog-source.json ，切换至「LigeLoveRosita 的插件」，搜索 lizi-clean 并安装或更新。
+
+## Windows 手动安装
 
 1. [下载 v1.1.0 源码包](https://github.com/LigeLoveRosita/lizi-clean/archive/refs/tags/v1.1.0.zip)，解压到本地。
 2. 完全退出 DSH Desktop，包括托盘里的进程。
