@@ -1,0 +1,21 @@
+{
+  "name": "lizi-clean",
+  "version": "1.0.0",
+  "description": "DSH Desktop 侧栏右键删除单条会话，删除前确认",
+  "main": "index.js",
+  "type": "module",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LigeLoveRosita/lizi-clean.git"
+  },
+  "files": [
+    "index.js",
+    "menu.js",
+    "cordis.patch.yml"
+  ]
+}
