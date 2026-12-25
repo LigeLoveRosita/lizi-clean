@@ -8,9 +8,13 @@
 
 在「来源 → 添加标准来源」填入 https://dsh.lizi.click/catalog-source.json ，切换至「LigeLoveRosita 的插件」，搜索 lizi-clean 并安装或更新。
 
-## Windows 图形启动器
+## Windows 图形启动器 1.3.0
 
-[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.1/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.1，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
+[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/lizi-clean/releases/download/launcher-v1.3.0/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.1，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
+
+启动时和每 10 分钟检查 dsh.lizi.click 及 npm 维护者 lige90098 的公开 DSH 插件。新插件需由用户勾选后安装。npm 搜索收录可能有延迟。
+
+「已安装」每 5 秒读取当前 DSH Desktop 配置，不依赖安装来源。仅在本机发现的插件可卸载，更新请回原商店。独立商店私有目录和其他配置文件中的插件不在此列表内。安装、卸载前请先保存工作，运行中的 DSH 会重启。
 
 「换壁纸」可选本地图片或已安装的 Wallpaper Engine 项目。支持的视频会静音循环，场景和网页使用预览图。默认背景为「鲸鲸鱼-Deespeek」的静音视频。MIT 许可证适用于插件代码，第三方壁纸和图像的权利归原作者。
 
