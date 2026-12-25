@@ -23,11 +23,6 @@ window.__ModuleLoader__.load({
       ctx.slots.inject(slot, function* () {
         yield ctx.slots.register({name: slot, id: 'lizi-clean-delete', order: 500}, DeleteSessionItem)
       })
-      ctx.effect(() => {
-        const controller = new AbortController()
-        attachRightClick(controller.signal)
-        return () => controller.abort()
-      })
     }
 
     function confirmDelete(id, title) {
@@ -98,42 +93,6 @@ window.__ModuleLoader__.load({
       }
       document.body.append(dialog)
       dialog.showModal()
-    }
-
-    function attachRightClick(signal) {
-      let menu
-      function dismiss() {
-        menu?.remove()
-        menu = undefined
-      }
-      document.addEventListener('pointerdown', event => {
-        if (!menu?.contains(event.target)) dismiss()
-      }, {capture:true, signal})
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') dismiss()
-      }, {signal})
-      window.addEventListener('blur', dismiss, {signal})
-      document.addEventListener('contextmenu', event => {
-        dismiss()
-        const row = event.target.closest('[data-row-key^="session:session-"]')
-        if (!row) return
-        event.preventDefault()
-        event.stopPropagation()
-        const id = row.dataset.rowKey.slice(8)
-        const title = row.innerText.trim().split('\n')[0] || id
-        menu = document.createElement('button')
-        menu.textContent = '删除'
-        menu.style.cssText = 'position:fixed;z-index:2147483647;background:Canvas;color:#dc4545;border:1px solid #8885;border-radius:9px;padding:10px 18px;width:130px;text-align:left;box-shadow:0 4px 20px #0002;cursor:pointer;font-size:14px'
-        menu.style.left = Math.max(0, Math.min(event.clientX, innerWidth-140)) + 'px'
-        menu.style.top = Math.max(0, Math.min(event.clientY, innerHeight-52)) + 'px'
-        document.body.append(menu)
-        menu.focus()
-        menu.onclick = () => {
-          dismiss()
-          confirmDelete(id, title)
-        }
-      }, {capture:true, signal})
-      signal.addEventListener("abort", dismiss)
     }
 
     return {inject: ['slots','uiWorkspace'], apply}
