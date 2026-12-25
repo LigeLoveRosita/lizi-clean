@@ -10,9 +10,9 @@
 
 ## Windows 手动安装
 
-1. [下载 v1.1.1 源码包](https://github.com/LigeLoveRosita/lizi-clean/archive/refs/tags/v1.1.1.zip)，解压到本地。
-2. 完全退出 DSH Desktop，包括托盘里的进程。
-3. 双击解压目录里的 Install.cmd。出现 Done 后重新启动 DSH Desktop。
+1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.1.1/lizi-clean-windows.zip)，解压到本地。
+2. 双击 Install.cmd。可以保持 DSH Desktop 打开，重启会中断正在运行的任务。
+3. 安装器自动识别当前程序路径和配置目录，正常退出 DSH 后安装并重新打开。原先关闭的客户端会保持关闭。
 
 手动安装脚本使用 DSH_HOME 指定的目录，默认使用用户目录下的 .dsh。它会备份 profiles/desktop/package.json，复制插件并将 lizi-clean 加入桌面配置。手动安装和插件市场安装任选一种。
 
@@ -25,7 +25,7 @@
 
 ## 卸载
 
-手动安装的用户请完全退出 DSH，运行同一目录里的 Uninstall.cmd，再启动客户端。通过市场安装的用户请在插件管理中卸载。
+手动安装的用户运行同一目录里的 Uninstall.cmd 即可，运行中的 DSH 会自动重启。通过市场安装的用户请在插件管理中卸载。
 
 ## 验证范围
 
