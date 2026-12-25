@@ -1,3 +1,5 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { readdir, lstat, unlink, rmdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -35,7 +37,49 @@ async function removeSession(ctx, id) {
   return ''
 }
 
+// Desktop unloads a bundle before pnpm finishes removing its dependency.
+// Keep a bounded check for that transaction, including market updates that
+// temporarily remove the old package before installing its replacement.
+function restartAfterRemoval(runtime, profile) {
+  const manifest = join(profile, 'package.json')
+  const journal = join(profile, '.dsh-market', 'pending-updates.json')
+  const deadline = Date.now() + 90000
+  let missingSince = 0
+  function check() {
+    if (Date.now() >= deadline) return
+    try {
+      const config = JSON.parse(readFileSync(manifest, 'utf8'))
+      const bundles = config.dsh?.profile?.bundles
+      if (!Array.isArray(bundles) || bundles.includes(name)) return
+      if (existsSync(journal)) {
+        const updates = JSON.parse(readFileSync(journal, 'utf8'))
+        if (updates.operations?.some(item => item.name === name)) return
+      }
+      if (config.dependencies?.[name] || existsSync(join(profile,'node_modules',name,'package.json'))) {
+        missingSince = 0
+      } else {
+        missingSince ||= Date.now()
+        if (Date.now() - missingSince >= 3000) {
+          Promise.resolve().then(() => runtime.requestRestart()).catch(error => {
+            console.warn('lizi-clean: DSH Desktop 自动重启失败', error.message)
+          })
+          return
+        }
+      }
+    } catch {
+      missingSince = 0
+    }
+    setTimeout(check, 1000).unref()
+  }
+  setTimeout(check, 1000).unref()
+}
+
 export async function apply(ctx) {
+  const runtime = ctx.get?.('desktopRuntime')
+  if (typeof runtime?.requestRestart === 'function') {
+    const profile = fileURLToPath(new URL('../../', import.meta.url))
+    ctx.effect(() => () => restartAfterRemoval(runtime, profile))
+  }
   const token = randomUUID()
   ctx.effect(() => ctx.webServer.tapIndex(html => html.replace(/<head[^>]*>/i,
     opening => opening + '<meta name="lizi-clean-token" content="' + token + '">')))

@@ -31,16 +31,48 @@ window.__ModuleLoader__.load({
     function confirmDelete(id, title) {
       const token = document.querySelector('meta[name="lizi-clean-token"]')?.content
       const dialog = document.createElement('dialog')
-      dialog.style.cssText = 'margin:auto;padding:24px;border:1px solid #8884;border-radius:16px;width:min(380px,90vw);background:Canvas;color:CanvasText;box-shadow:0 12px 50px #0003'
-      dialog.innerHTML = '<strong style="font-size:17px">是否删除该会话？</strong><p style="overflow-wrap:anywhere;margin:14px 0"></p><div style="text-align:right"><button autofocus>取消</button> <button style="background:#c93333;color:white">删除</button></div>'
-      const detail = dialog.querySelector('p')
-      detail.textContent = '「' + title.slice(0,100) + '」的本地对话记录将永久删除，无法撤销。'
+      dialog.className = 'lizi-confirm'
+      dialog.lang = 'zh-Hans'
+      dialog.setAttribute('aria-labelledby', 'lizi-heading')
+      dialog.setAttribute('aria-describedby', 'lizi-subject lizi-note')
+      dialog.innerHTML = `
+        <style>
+          dialog.lizi-confirm {
+            box-sizing:border-box; margin:auto; padding:24px; width:min(408px, calc(100vw - 32px));
+            border:1px solid color-mix(in srgb, CanvasText 9%, transparent); border-radius:20px;
+            background:Canvas; color:CanvasText; box-shadow:0 16px 56px #0002;
+            font:400 14px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+            text-align:start; line-break:strict;
+          }
+          .lizi-confirm::backdrop { background:rgba(15,20,30,.32) }
+          .lizi-confirm h2 { margin:0; line-height:28px; font-family:inherit; font-size:18px; font-weight:600 }
+          #lizi-subject { margin:16px 0 8px; padding:12px 16px; border-radius:12px;
+            background:color-mix(in srgb,CanvasText 5%,Canvas); font-weight:500;
+            overflow-wrap:anywhere; max-height:25vh; overflow:auto; unicode-bidi:plaintext }
+          #lizi-note { margin:0; color:color-mix(in srgb,CanvasText 72%,Canvas) }
+          .lizi-confirm footer { display:flex; justify-content:flex-end; gap:8px; margin-top:24px }
+          .lizi-confirm button { appearance:none; margin:0; border:0; padding:8px 20px;
+            font:inherit; font-weight:500; line-height:20px; color:inherit; cursor:pointer;
+            border-radius:10px; background:color-mix(in srgb,CanvasText 8%,Canvas); box-shadow:none }
+          .lizi-confirm button:last-of-type[data-danger] { background:#c83636; color:white }
+          .lizi-confirm button:hover { filter:brightness(.93) }
+          .lizi-confirm button:focus:not(:focus-visible) { outline:none }
+          .lizi-confirm button:focus-visible { outline:2px solid #4386e8; outline-offset:2px }
+          .lizi-confirm button:disabled { opacity:.6; cursor:wait }
+        </style>
+        <h2 id="lizi-heading">删除此会话？</h2>
+        <div id="lizi-subject" dir="auto"></div>
+        <p id="lizi-note" role="status">本地对话记录将永久删除，无法恢复。</p>
+        <footer><button autofocus>取消</button><button data-danger>删除</button></footer>`
+      dialog.querySelector('#lizi-subject').textContent = title
+      const detail = dialog.querySelector('#lizi-note')
       const [cancel,confirm] = dialog.querySelectorAll('button')
-      for (const button of [cancel,confirm]) button.style.cssText += ';padding:7px 16px;border-radius:8px;cursor:pointer'
       cancel.onclick = () => dialog.close()
       dialog.onclose = () => dialog.remove()
       confirm.onclick = async () => {
+        if (confirm.disabled) return
         confirm.disabled = cancel.disabled = true
+        confirm.textContent = '删除中…'
         dialog.oncancel = e => e.preventDefault()
         try {
           const response = await fetch('/lizi-clean/delete',{method:'POST',headers:{

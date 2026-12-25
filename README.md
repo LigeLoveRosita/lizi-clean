@@ -8,9 +8,15 @@
 
 在「来源 → 添加标准来源」填入 https://dsh.lizi.click/catalog-source.json ，切换至「LigeLoveRosita 的插件」，搜索 lizi-clean 并安装或更新。
 
+## Windows 图形启动器
+
+[下载 LiziDSH.exe](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.0/LiziDSH.exe)，双击打开，勾选插件后点击「安装所选」。启动器内置会话删除 1.2.0，支持识别旧版手动安装、批量卸载和重启运行中的 DSH。Bilibili 解析需要 Python 3.10+ 和 py 启动器。
+
+「换壁纸」可选本地图片或已安装的 Wallpaper Engine 项目。支持的视频会静音循环，场景和网页使用预览图。默认背景为「鲸鲸鱼-Deespeek」的静音视频。MIT 许可证适用于插件代码，第三方壁纸和图像的权利归原作者。
+
 ## Windows 手动安装
 
-1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.1.2/lizi-clean-windows.zip)，解压到本地。
+1. [下载 Windows 自动重启安装包](https://github.com/LigeLoveRosita/lizi-clean/releases/download/v1.2.0/lizi-clean-windows.zip)，解压到本地。
 2. 双击 Install.cmd。可以保持 DSH Desktop 打开，重启会中断正在运行的任务。
 3. 安装器自动识别当前程序路径和配置目录，正常退出 DSH 后安装并重新打开。原先关闭的客户端会保持关闭。
 
@@ -25,7 +31,7 @@
 
 ## 卸载
 
-手动安装的用户运行同一目录里的 Uninstall.cmd 即可，运行中的 DSH 会自动重启。通过市场安装的用户请在插件管理中卸载。
+手动安装的用户运行同一目录里的 Uninstall.cmd 即可，运行中的 DSH 会自动重启。通过市场安装的用户请在插件管理中卸载。在支持 desktopRuntime 的桌面宿主中，启用中的插件会在卸载配置和文件均移除后请求重启。停用及市场的临时更新操作会跳过该请求。
 
 ## 验证范围
 
